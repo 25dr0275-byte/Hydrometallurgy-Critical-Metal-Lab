@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://25dr0275-byte.github.io/Hydrometallurgy-Critical-Metal-Lab/sitemap.xml
