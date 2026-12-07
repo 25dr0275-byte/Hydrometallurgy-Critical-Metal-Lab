@@ -19,6 +19,7 @@ It is a plain static site: HTML, one CSS file and two small JavaScript files. Th
 | Projects | `activities.html` |
 | News | `news.html` |
 | Contact and academic opportunities | `contact.html` |
+| Image credits | `credits.html` |
 | Not-found page | `404.html` |
 
 `members.html` and `activities.html` keep their original file names so existing links keep working.
@@ -60,6 +61,7 @@ Research descriptions, facility descriptions and the About page are written dire
 
 ## Images
 - `assets/img/research/*.svg` — original vector illustrations made for this site (schematic scientific artwork, not photographs).
+- Photographs of metals, minerals, magnets, batteries and e-waste are openly licensed images from Wikimedia Commons, loaded from Wikimedia's servers. Their sources and licences are listed on `credits.html`; keep that page when changing photos.
 - `assets/img/og-image.jpg` — preview image shown when the site is shared on social media.
 - To use a photograph instead of an illustration, add an optimised JPG or WebP (under ~300 KB, about 1600 px wide) and change the `src` of the relevant `<img>`.
 - Laboratory photographs should be real photographs of the lab, taken with permission. Do not present AI-generated images as photos of the facility.
