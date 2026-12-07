@@ -50,17 +50,17 @@
 
   /* ---- People ---- */
   var GROUPS = [
-    ['pi', 'Faculty and Principal Investigator', 'Faculty details will be added once confirmed by the laboratory.'],
+    ['pi', 'Faculty Supervisor', 'Faculty details will be added once confirmed by the laboratory.'],
     ['scholars', 'Research Scholars', ''],
     ['team', 'Research Team', ''],
     ['associates', 'Project Associates', 'Project associate positions will be listed here when filled.'],
     ['collaborators', 'Collaborators', 'Confirmed academic and industry collaborators will be listed here.']
   ];
   function initials(n) { return n.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); }
-  var LINK_LABEL = { scholar: 'Google Scholar', orcid: 'ORCID', linkedin: 'LinkedIn', researchgate: 'ResearchGate', email: 'Email', web: 'Website' };
+  var LINK_LABEL = { scholar: 'Google Scholar', orcid: 'ORCID', linkedin: 'LinkedIn', researchgate: 'ResearchGate', vidwan: 'Vidwan (IRINS) profile', email: 'Email', web: 'Official profile page' };
   function personCard(p) {
     var photo = safeUrl(p.photo)
-      ? '<img class="avatar" src="' + esc(p.photo) + '" alt="Photograph of ' + esc(p.name) + '" loading="lazy" width="96" height="96">'
+      ? '<img class="avatar" src="' + esc(p.photo) + '" alt="Photograph of ' + esc(p.name) + '" loading="lazy" width="96" height="96" referrerpolicy="no-referrer" data-initials="' + esc(initials(p.name)) + '">'
       : '<div class="avatar" aria-hidden="true">' + esc(initials(p.name)) + '</div>';
     var links = Object.keys(p.links || {}).filter(function (k) { return p.links[k]; }).map(function (k) {
       var href = k === 'email' ? 'mailto:' + p.links[k] : safeUrl(p.links[k]);
@@ -72,19 +72,58 @@
       (p.interests ? '<p class="interests">' + esc(p.interests) + '</p>' : '<p class="interests tbc">Research interests to be added</p>') +
       (links ? '<div class="links">' + links + '</div>' : '') + '</div></article>';
   }
+
+  function linkList(p) {
+    return Object.keys(p.links || {}).filter(function (k) { return p.links[k]; }).map(function (k) {
+      var href = k === 'email' ? 'mailto:' + p.links[k] : safeUrl(p.links[k]);
+      var label = k === 'email' ? esc(p.links[k]) : (LINK_LABEL[k] || esc(k));
+      return href ? '<a href="' + esc(href) + '">' + label + '</a>' : '';
+    }).join('');
+  }
+  function list(items) { return '<ul>' + (items || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }
+  function piProfile(p) {
+    var f = p.profile || {};
+    var photo = safeUrl(p.photo)
+      ? '<img class="pi-photo" src="' + esc(p.photo) + '" alt="Photograph of ' + esc(p.name) + '" referrerpolicy="no-referrer" data-initials="' + esc(initials(p.name)) + '">'
+      : '<div class="pi-photo avatar" aria-hidden="true">' + esc(initials(p.name)) + '</div>';
+    var tags = (p.interests || '').split(/,\s*/).filter(Boolean).map(function (t) { return '<li>' + esc(t.charAt(0).toUpperCase() + t.slice(1)) + '</li>'; }).join('');
+    var pubs = (f.publications || []).slice().sort(function (a, b) { return (b.year || 0) - (a.year || 0); });
+    var facts = [['Education', f.education], ['Positions', f.positions], ['Institutional roles', f.roles], ['Courses taught at IIT (ISM)', f.courses]]
+      .filter(function (r) { return r[1] && r[1].length; })
+      .map(function (r) { return '<div class="pi-fact"><h4>' + r[0] + '</h4>' + list(r[1]) + '</div>'; }).join('');
+    return '<article class="pi">' +
+      '<div class="pi-head">' + photo + '<div><h3>' + esc(p.name) + '</h3><p class="role">' + esc(p.role) + '</p>' +
+      '<p class="pi-dept">Department of Fuel, Minerals and Metallurgical Engineering, IIT (ISM) Dhanbad</p>' +
+      '<div class="links">' + linkList(p) + '</div></div></div>' +
+      (f.bio ? '<p class="pi-bio">' + esc(f.bio) + '</p>' : '') +
+      (tags ? '<h4 class="pi-sub">Research interests</h4><ul class="tags">' + tags + '</ul>' : '') +
+      (facts ? '<div class="pi-facts">' + facts + '</div>' : '') +
+      (f.awards && f.awards.length ? '<details class="pi-more"><summary>Awards and honours (' + f.awards.length + ')</summary>' + list(f.awards) + '</details>' : '') +
+      (pubs.length ? '<details class="pi-more" open><summary>Selected journal publications (' + pubs.length + ')</summary><ul class="pubs">' + pubs.map(pubItem).join('') + '</ul></details>' : '') +
+      '<p class="pi-source">Source: <a href="https://www.iitism.ac.in/faculty-details?faculty=Aarti">IIT (ISM) Dhanbad faculty page</a> and <a href="https://iitism.irins.org/profile/308358">IRINS (Vidwan) profile</a>. DOIs verified with Crossref.</p>' +
+      '</article>';
+  }
   var peopleRoot = $('#people-root');
   if (peopleRoot) {
     peopleRoot.innerHTML = GROUPS.map(function (g) {
       var list = (LAB.people || []).filter(function (p) { return p.group === g[0]; });
       if (!list.length && !g[2]) return '';
       return '<section class="people-group" aria-labelledby="g-' + g[0] + '"><h2 id="g-' + g[0] + '">' + g[1] + '</h2>' +
-        (list.length ? '<div class="people">' + list.map(personCard).join('') + '</div>' : '<p class="empty">' + g[2] + '</p>') + '</section>';
+        (list.length ? (g[0] === 'pi' && list[0].profile ? list.map(piProfile).join('') : '<div class="people">' + list.map(personCard).join('') + '</div>') : '<p class="empty">' + g[2] + '</p>') + '</section>';
     }).join('');
   }
   var peoplePreview = $('#people-preview');
   if (peoplePreview) {
     peoplePreview.innerHTML = '<div class="people">' + (LAB.people || []).slice(0, 6).map(personCard).join('') + '</div>';
   }
+
+  /* photo fallback: show initials if an external photo fails to load */
+  $all('img[data-initials]').forEach(function (img) {
+    img.addEventListener('error', function () {
+      var d = document.createElement('div'); d.className = img.className.indexOf('pi-photo') > -1 ? 'pi-photo avatar' : 'avatar';
+      d.setAttribute('aria-hidden', 'true'); d.textContent = img.getAttribute('data-initials'); img.replaceWith(d);
+    });
+  });
 
   /* ---- Publications ---- */
   function pubItem(p) {

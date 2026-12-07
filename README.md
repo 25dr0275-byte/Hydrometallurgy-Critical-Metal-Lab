@@ -80,7 +80,7 @@ Colours and fonts are defined at the top of `assets/style.css` (`:root { ... }`)
 Settings → Pages → Source: **Deploy from a branch**, branch **main**, folder **/(root)**. Every commit to `main` republishes the site.
 
 ## Before treating the site as official
-- Confirm the faculty leadership (Principal Investigator) and add it to `assets/data.js`.
+- Ask Dr. Aarti Kumari to review her profile (taken from her official IIT (ISM) faculty page) in `assets/data.js`.
 - Add verified designations, interests and photographs for all members.
 - Add verified publications, projects, facilities/equipment and contact details.
 - Obtain approval before using the official IIT (ISM) logo, institute branding or campus photographs.
