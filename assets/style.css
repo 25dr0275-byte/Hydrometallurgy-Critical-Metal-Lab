@@ -327,8 +327,8 @@ p{margin:0 0 1em}
 .credits th{font-family:var(--font-head);color:var(--navy)}
 .credits img{width:64px;height:64px;object-fit:cover;border-radius:6px}
 /* hide the photographer's printed label on the right of the dysprosium photo */
-.metal-photo img.crop-left{object-position:0 50%;transform:scale(1.7);transform-origin:0 40%}
-.metal:hover .metal-photo img.crop-left{transform:scale(1.78)}
+.metal-photo img.crop-left{object-position:0 50%;transform:scale(2.05);transform-origin:0 45%}
+.metal:hover .metal-photo img.crop-left{transform:scale(2.12)}
 
 /* ---------- Faculty supervisor profile ---------- */
 .pi{border:1px solid var(--line);border-radius:16px;padding:32px;background:
